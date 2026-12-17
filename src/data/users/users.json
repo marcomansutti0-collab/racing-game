@@ -1,0 +1,30 @@
+[
+  {
+    "id": "668d07fe-974a-413a-af3e-7eb727acd757",
+    "name": "DemA",
+    "email": "info@4dodo.com",
+    "password": ".Supervisor123!",
+    "createdAt": "2026-11-25T14:34:27.487Z"
+  },
+  {
+    "id": "dbe369cf-0739-4c7a-b47c-8f50bcaf3c4f",
+    "name": "Sepu",
+    "email": "marco.sepulcri@4dodo.com",
+    "password": "ciaociao",
+    "createdAt": "2026-11-26T13:21:41.052Z"
+  },
+  {
+    "id": "50c9f223-19f1-41d8-b116-a878c5d3b648",
+    "name": "Forme",
+    "email": "sepugas@full.com",
+    "password": "1234",
+    "createdAt": "2026-11-26T13:55:27.285Z"
+  },
+  {
+    "id": "aee3e01a-af87-45df-a58e-7a1b88fd06b5",
+    "name": "DemA2",
+    "email": "info2@4dodo.com",
+    "password": ".Supervisor123!",
+    "createdAt": "2026-11-27T13:42:28.664Z"
+  }
+]
