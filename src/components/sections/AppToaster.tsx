@@ -1,12 +1,8 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { Toaster } from "react-hot-toast";
 
 export default function AppToaster() {
-  const pathname = usePathname();
-  const isGamePage = pathname === "/play";
-
   return (
     <Toaster
       position="top-center"

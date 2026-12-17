@@ -1,18 +1,12 @@
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
-import { DEFAULT_TRACK } from "@/services/tracksCatalog";
+import { DEFAULT_TRACK } from "@/lib/tracks";
 
-export interface LapRecord {
-  id: string;
-  playerName: string;
-  trackSlug?: string;
-  trackName?: string;
-  bestLapMs: number;
-  bestLapFormatted: string;
-  createdAt: string;
-  //createdAtFormatted: string;
-}
+import { type LapRecord } from "@/lib/schemas";
+import { formatLapTime } from "@/lib/utils/formatLapTime";
+
+export type { LapRecord };
 
 const RECORDS_BASE_DIR = path.join(
   process.cwd(),
@@ -23,13 +17,6 @@ const RECORDS_BASE_DIR = path.join(
 
 const getRecordsFilePath = () => {
   return path.join(RECORDS_BASE_DIR, "bestLapTimeRecords.json");
-};
-
-const formatLapTime = (ms: number): string => {
-  const m = Math.floor(ms / 60000);
-  const s = Math.floor((ms % 60000) / 1000);
-  const msPart = ms % 1000;
-  return `${m}:${String(s).padStart(2, "0")}.${String(msPart).padStart(3, "0")}`;
 };
 
 const ensureRecordsFileExists = (): string => {

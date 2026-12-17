@@ -1,10 +1,10 @@
 import Link from "next/link";
-import TopNavbar from "@/components/layout/TopNavbar";
+import TopNavbar from "@/components/sections/TopNavbar";
 import { Button } from "@/components/ui/Button";
 import { PlayIcon, ArrowLeftIcon } from "@heroicons/react/24/solid";
 import { RecordsRepo } from "@/services/repos/RecordsRepo";
 import { UsersRepo } from "@/services/repos/UsersRepo";
-import { TRACKS_CATALOG } from "@/services/tracksCatalog";
+import { TRACKS_CATALOG } from "@/lib/tracks";
 
 export const dynamic = "force-dynamic";
 

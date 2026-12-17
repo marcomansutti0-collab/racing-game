@@ -3,15 +3,15 @@
 import SpeedometerInternalSemicircle from "./SpeedometerInternalSemicircle";
 import SpeedometerLine from "./SpeedometerLine";
 import SpeedometerExternalSemicircles from "./SpeedometerExternalSemicircles";
-import { playerState } from "@/services/PlayerState";
+import { useGameStore } from "@/app/store/game";
 
 interface SpeedometerProps {
-  speedKmh: number;
   maxRpm?: number;
 }
 
-export function Speedometer({ speedKmh, maxRpm = 10000 }: SpeedometerProps) {
-  const rpm = playerState.getRpm();
+export function Speedometer({ maxRpm = 10000 }: SpeedometerProps) {
+  const speedKmh = useGameStore((state) => state.speedKmh);
+  const rpm = useGameStore((state) => state.rpm);
   const clampedRpm = Math.min(Math.max(rpm, 0), maxRpm);
   const needleAngle = 225 + (clampedRpm / maxRpm) * 270;
 

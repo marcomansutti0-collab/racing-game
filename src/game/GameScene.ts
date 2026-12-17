@@ -4,15 +4,14 @@ import { createTrack } from "./track";
 import { createInputController } from "./createInputController";
 import { createLapTimer, type LapTimingData } from "./createLapTimer";
 import { playerState } from "@/services/PlayerState";
-import { createPlayerCar } from "./PlayerCar";
-import { getTrackBySlug } from "@/services/tracksCatalog";
+import { createPlayerCar } from "./car";
+import { getTrackBySlug } from "@/lib/tracks";
 import { exportSceneToBlender } from "./exportSceneToBlender";
 
 export type { LapTimingData };
 
 export interface GameSceneCallbacks {
   trackSlug?: string;
-  onSpeedChange?: (speedKmh: number) => void;
   onLapUpdate?: (timing: LapTimingData) => void;
   onLapComplete?: (lapMs: number, isNewBest: boolean) => void;
   onLapAborted?: () => void;
@@ -26,7 +25,6 @@ export function initGameScene(
 ) {
   const {
     trackSlug,
-    onSpeedChange,
     onLapUpdate,
     onLapComplete,
     onLapAborted,
@@ -133,7 +131,6 @@ export function initGameScene(
 
     const timing = lapTimer.update(dt, position, speedKmh);
     playerState.setSpeed(speedKmh, isReversing);
-    playerState.setLapTiming(timing);
 
     let driftSlip = heading - velocityAngle;
     while (driftSlip > Math.PI) driftSlip -= Math.PI * 2;
@@ -162,7 +159,6 @@ export function initGameScene(
 
     hudUpdateTimer += dt;
     if (hudUpdateTimer > 0.06) {
-      onSpeedChange?.(speedKmh);
       onLapUpdate?.(timing);
       hudUpdateTimer = 0;
     }

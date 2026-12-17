@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   UserCircleIcon,
   ArrowRightOnRectangleIcon,
 } from "@heroicons/react/24/solid";
-import { authStore, type AuthStateData } from "@/services/AuthStore";
+import { useAuthStore } from "@/app/store/auth";
+import { authStore } from "@/services/AuthStore";
 
 const navLinks = [
   { href: "/", label: "Games" },
@@ -17,14 +17,8 @@ const navLinks = [
 
 export default function TopNavbar() {
   const pathname = usePathname();
-  const [auth, setAuth] = useState<AuthStateData>(() => authStore.getState());
-
-  useEffect(() => {
-    const unsubscribe = authStore.subscribe(setAuth);
-    authStore.hydrate();
-    setAuth(authStore.getState());
-    return unsubscribe;
-  }, []);
+  const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  const name = useAuthStore((state) => state.name);
 
   return (
     <header className="flex px-4 items-center justify-between py-4 bg-black/40 border-b border-white/10">
@@ -55,7 +49,7 @@ export default function TopNavbar() {
       </nav>
 
       <div className="flex items-center gap-3">
-        {auth.isLoggedIn ? (
+        {isLoggedIn ? (
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -63,7 +57,7 @@ export default function TopNavbar() {
               title="Logout"
               className="p-1.5 rounded-xl text-blue-400 hover:text-red-400 transition-colors cursor-pointer"
             >
-              {auth.name}
+              {name}
             </button>
           </div>
         ) : (

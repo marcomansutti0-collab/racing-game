@@ -1,4 +1,4 @@
-import type { ProceduralTrackId } from "@/components/game/track/TrackData";
+import type { ProceduralTrackId } from "@/game/track/TrackData";
 
 export type TrackKind = "procedural" | "model";
 

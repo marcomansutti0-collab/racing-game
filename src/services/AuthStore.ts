@@ -1,9 +1,6 @@
-export interface AuthStateData {
-  id: string | null;
-  name: string;
-  email: string;
-  isLoggedIn: boolean;
-}
+import { useAuthStore, type AuthStateData } from "@/app/store/auth";
+
+export type { AuthStateData };
 
 type AuthListener = (state: AuthStateData) => void;
 
@@ -22,21 +19,12 @@ const STORAGE_KEY = "4dodoracing_auth";
  * - subscribe(listener: AuthListener): () => void = registra un listener ai cambi di stato
  */
 export class AuthStore {
-  private current: AuthStateData = {
-    id: null,
-    name: "",
-    email: "",
-    isLoggedIn: false,
-  };
-
-  private listeners = new Set<AuthListener>();
-
   constructor() {}
 
   // ===== METODI PUBLIC =====
 
   public getState(): AuthStateData {
-    return this.current;
+    return useAuthStore.getState();
   }
 
   public hydrate(): void {
@@ -91,10 +79,7 @@ export class AuthStore {
   }
 
   public subscribe(listener: AuthListener): () => void {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
+    return useAuthStore.subscribe(listener);
   }
 
   // ===== METODI PRIVATE =====
@@ -137,8 +122,7 @@ export class AuthStore {
   }
 
   private updateState(partial: Partial<AuthStateData>): void {
-    this.current = { ...this.current, ...partial };
-    this.listeners.forEach((listener) => listener(this.current));
+    useAuthStore.setState(partial);
   }
 }
 

@@ -1,13 +1,13 @@
 "use client";
 
-import { playerState } from "@/services/PlayerState";
+import { useGameStore } from "@/app/store/game";
 
 export default function SpeedometerInternalSemicircle({
   speedKmh,
 }: {
   speedKmh: number;
 }) {
-  const gear = playerState.getGear();
+  const gear = useGameStore((state) => state.gear);
 
   return (
     <div className="absolute inset-0 flex items-center justify-center">

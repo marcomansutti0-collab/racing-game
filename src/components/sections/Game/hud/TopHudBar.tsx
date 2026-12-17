@@ -2,20 +2,12 @@
 
 import Link from "next/link";
 import { ArrowLeftIcon, UserCircleIcon } from "@heroicons/react/24/solid";
-import type { LapTimingData } from "@/components/game/GameScene";
+import { useAuthStore } from "@/app/store/auth";
 import { LapTimerDisplay } from "./LapTimerDisplay";
 
-interface TopHudBarProps {
-  playerName: string;
-  lapTiming: LapTimingData;
-  bestTimeEverMs: number | null;
-}
+export function TopHudBar() {
+  const playerName = useAuthStore((state) => state.name || "Player");
 
-export function TopHudBar({
-  playerName,
-  lapTiming,
-  bestTimeEverMs,
-}: TopHudBarProps) {
   return (
     <div className="absolute top-6 left-6 right-6 z-10 flex items-start justify-between pointer-events-none">
       <div className="flex items-center gap-3 pointer-events-auto">
@@ -33,7 +25,7 @@ export function TopHudBar({
         </div>
       </div>
 
-      <LapTimerDisplay lapTiming={lapTiming} bestTimeEverMs={bestTimeEverMs} />
+      <LapTimerDisplay />
     </div>
   );
 }

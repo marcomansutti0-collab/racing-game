@@ -1,22 +1,15 @@
 "use client";
 
-import type { LapTimingData } from "@/components/game/GameScene";
+import { useGameStore } from "@/app/store/game";
+import { formatLapTime as formatTime } from "@/lib/utils/formatLapTime";
 
 interface LapTimerDisplayProps {
-  lapTiming: LapTimingData;
-  bestTimeEverMs: number | null;
   position?: number | null;
   totalDrivers?: number;
 }
 
-const formatLapTime = (ms: number | null): string => {
-  if (ms === null) return "--:--.---";
-  if (Math.floor(ms) <= 0) return "-:--.---";
-  const m = Math.floor(ms / 60000);
-  const s = Math.floor((ms % 60000) / 1000);
-  const msPart = Math.floor(ms % 1000);
-  return `${m}:${String(s).padStart(2, "0")}.${String(msPart).padStart(3, "0")}`;
-};
+const formatLapTime = (ms: number | null): string =>
+  ms !== null && Math.floor(ms) <= 0 ? "-:--.---" : formatTime(ms);
 
 const formatSectorTime = (ms: number | null, fallbackLabel: string): string => {
   if (ms === null || Math.floor(ms) <= 0) return fallbackLabel;
@@ -24,10 +17,7 @@ const formatSectorTime = (ms: number | null, fallbackLabel: string): string => {
   if (totalSeconds < 60) {
     return totalSeconds.toFixed(3);
   }
-  const m = Math.floor(ms / 60000);
-  const s = Math.floor((ms % 60000) / 1000);
-  const msPart = Math.floor(ms % 1000);
-  return `${m}:${String(s).padStart(2, "0")}.${String(msPart).padStart(3, "0")}`;
+  return formatTime(ms);
 };
 
 const getSectorColorClass = (
@@ -46,11 +36,12 @@ const getSectorColorClass = (
 };
 
 export function LapTimerDisplay({
-  lapTiming,
-  bestTimeEverMs,
   position,
   totalDrivers = 1,
 }: LapTimerDisplayProps) {
+  const lapTiming = useGameStore((state) => state.lapTiming);
+  const bestTimeEverMs = useGameStore((state) => state.bestTimeEverMs);
+
   const displayedBestEverMs =
     lapTiming.bestLapMs !== null && bestTimeEverMs !== null
       ? Math.min(lapTiming.bestLapMs, bestTimeEverMs)

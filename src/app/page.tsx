@@ -1,5 +1,5 @@
-import TopNavbar from "@/components/layout/TopNavbar";
-import HeroBanner from "@/components/intro/HeroBanner";
+import TopNavbar from "@/components/sections/TopNavbar";
+import HeroBanner from "@/components/sections/Intro/HeroBanner";
 
 export default function HomePage() {
   return (

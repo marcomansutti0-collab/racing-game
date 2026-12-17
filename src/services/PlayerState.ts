@@ -1,27 +1,15 @@
 import { authStore } from "./AuthStore";
+import {
+  initialGameState,
+  useGameStore,
+  type CameraView,
+  type Gear,
+  type PlayerStateData,
+} from "@/app/store/game";
+import { type LapTimingData } from "@/game/createLapTimer";
+import { type LapRecord } from "@/lib/schemas";
 
-export type CameraView = "chase" | "far" | "hood";
-export type Gear = "R" | "N" | 1 | 2 | 3 | 4 | 5 | 6;
-
-export interface PlayerStateData {
-  // Auto
-  speedKmh: number;
-  isReversing: boolean;
-  gear: Gear;
-  rpm: number;
-
-  // Giro
-  lapNumber: number;
-  currentLapMs: number;
-  lastLapMs: number | null;
-  bestLapMs: number | null;
-
-  // Pista
-  trackSlug?: string;
-  trackName?: string;
-
-  cameraView: CameraView;
-}
+export type { CameraView, Gear, PlayerStateData };
 
 const GEAR_SHIFT_UP_KMH: Record<1 | 2 | 3 | 4 | 5 | 6, number> = {
   1: 78,
@@ -46,18 +34,6 @@ const MAX_RPM = 10000;
 const SHIFT_COOLDOWN_MS = 180;
 
 export class PlayerState {
-  private current: PlayerStateData = {
-    speedKmh: 0,
-    isReversing: false,
-    gear: "N",
-    rpm: 0,
-    lapNumber: 0,
-    currentLapMs: 0,
-    lastLapMs: null,
-    bestLapMs: null,
-    cameraView: "chase",
-  };
-
   private lastGearShiftAt = 0;
 
   constructor() {}
@@ -65,46 +41,43 @@ export class PlayerState {
   // ===== METODI PUBLIC =====
 
   public getState(): PlayerStateData {
-    return this.current;
+    return useGameStore.getState();
   }
 
   public getSpeed(): number {
-    return this.current.speedKmh;
+    return useGameStore.getState().speedKmh;
   }
 
   public getGear(): Gear {
-    return this.current.gear;
+    return useGameStore.getState().gear;
   }
 
   public getRpm(): number {
-    return this.current.rpm;
+    return useGameStore.getState().rpm;
   }
 
   public setSpeed(speedKmh: number, isReversing = false): void {
     const cleanSpeed = Math.max(0, speedKmh);
-    const gear = this.calculateGear(cleanSpeed, isReversing, this.current.gear);
+    const gear = this.calculateGear(cleanSpeed, isReversing, this.getGear());
     const rpm = this.calculateRpm(cleanSpeed, gear);
     this.updateState({ speedKmh: cleanSpeed, isReversing, gear, rpm });
   }
 
   public setGear(gear: Gear): void {
-    const rpm = this.calculateRpm(this.current.speedKmh, gear);
+    const rpm = this.calculateRpm(this.getSpeed(), gear);
     this.updateState({ gear, rpm });
   }
 
-  public setLapTiming(timing: {
-    lapNumber: number;
-    currentLapMs: number;
-    lastLapMs: number | null;
-    bestLapMs: number | null;
-  }): void {
+  public setLapTiming(lapTiming: LapTimingData): void {
+    const { bestLapMs } = lapTiming;
     const isNewBest =
-      timing.bestLapMs !== null && timing.bestLapMs !== this.current.bestLapMs;
+      bestLapMs !== null &&
+      bestLapMs !== useGameStore.getState().lapTiming.bestLapMs;
 
-    this.updateState(timing);
+    this.updateState({ lapTiming });
 
-    if (isNewBest && timing.bestLapMs !== null) {
-      this.persistBestLap(timing.bestLapMs);
+    if (isNewBest && bestLapMs !== null) {
+      this.persistBestLap(bestLapMs);
     }
   }
 
@@ -114,20 +87,38 @@ export class PlayerState {
 
   public reset(): void {
     this.lastGearShiftAt = 0;
-    this.updateState({
-      speedKmh: 0,
-      isReversing: false,
-      gear: "N",
-      rpm: 0,
-      lapNumber: 0,
-      currentLapMs: 0,
-      lastLapMs: null,
-      bestLapMs: null,
-    });
+    this.updateState(initialGameState);
   }
 
   public setTrack(trackSlug?: string, trackName?: string): void {
     this.updateState({ trackSlug, trackName });
+  }
+
+  public setLoadProgress(loadProgress: number): void {
+    this.updateState({ loadProgress });
+  }
+
+  public finishLoading(): void {
+    this.updateState({ isLoading: false });
+  }
+
+  public registerBestTime(lapMs: number): void {
+    const { bestTimeEverMs } = useGameStore.getState();
+    this.updateState({
+      bestTimeEverMs:
+        bestTimeEverMs === null ? lapMs : Math.min(bestTimeEverMs, lapMs),
+    });
+  }
+
+  public async fetchBestTime(): Promise<void> {
+    try {
+      const response = await fetch("/api/records");
+      const records = (await response.json()) as LapRecord[];
+      const best = Array.isArray(records) ? records[0]?.bestLapMs : undefined;
+      if (typeof best === "number") this.registerBestTime(best);
+    } catch {
+      // Il record globale è facoltativo: l'HUD funziona anche senza
+    }
   }
 
   // ===== METODI PRIVATE =====
@@ -190,13 +181,13 @@ export class PlayerState {
   }
 
   private updateState(partial: Partial<PlayerStateData>): void {
-    Object.assign(this.current, partial);
+    useGameStore.setState(partial);
   }
 
   private async persistBestLap(bestLapMs: number): Promise<void> {
     try {
       const playerName = authStore.getState().name || "Player";
-      const { trackSlug, trackName } = this.current;
+      const { trackSlug, trackName } = useGameStore.getState();
       await fetch("/api/records", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

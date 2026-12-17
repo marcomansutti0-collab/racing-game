@@ -2,13 +2,9 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 
-export interface UserAccount {
-  id: string;
-  name: string;
-  email: string;
-  password: string;
-  createdAt: string;
-}
+import { type UserAccount } from "@/lib/schemas";
+
+export type { UserAccount };
 
 const USERS_BASE_DIR = path.join(process.cwd(), "src", "data", "users");
 

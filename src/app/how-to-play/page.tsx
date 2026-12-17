@@ -1,5 +1,5 @@
 import Link from "next/link";
-import TopNavbar from "@/components/layout/TopNavbar";
+import TopNavbar from "@/components/sections/TopNavbar";
 import { Button } from "@/components/ui/Button";
 import { PlayIcon, ArrowLeftIcon } from "@heroicons/react/24/solid";
 
