@@ -32,7 +32,7 @@ export default function GameCanvas({ trackSlug }: GameCanvasProps) {
     if (!container) return;
 
     playerState.reset();
-    playerState.fetchBestTime();
+    playerState.fetchBestTime(trackSlug);
 
     let completeTimeout: ReturnType<typeof setTimeout>;
 

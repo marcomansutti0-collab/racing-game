@@ -18,22 +18,22 @@ export interface TrackDefinition {
 
 export const TRACKS_CATALOG: TrackDefinition[] = [
   {
-    slug: "spa-francorchamps",
-    name: "Spa-Francorchamps",
+    slug: "track1",
+    name: "Track 1",
     available: true,
     kind: "procedural",
     proceduralId: "coastal-sprint",
   },
   {
-    slug: "shanghai-international-circuit",
-    name: "Shanghai International Circuit",
+    slug: "track2",
+    name: "Track 2",
     available: true,
     kind: "procedural",
     proceduralId: "mountain-hairpin",
   },
   {
-    slug: "gt3-gp",
-    name: "Test Track",
+    slug: "track3",
+    name: "Track 3",
     available: true,
     kind: "procedural",
     proceduralId: "gt3-gp",

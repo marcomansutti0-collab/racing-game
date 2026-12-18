@@ -5,6 +5,9 @@ import { PlayIcon, ArrowLeftIcon } from "@heroicons/react/24/solid";
 import { RecordsRepo } from "@/services/repos/RecordsRepo";
 import { UsersRepo } from "@/services/repos/UsersRepo";
 import { TRACKS_CATALOG } from "@/lib/tracks";
+import RecordsTable, {
+  type RecordRow,
+} from "@/components/sections/DashboardRecords";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +26,31 @@ export default async function RecordsPage() {
   const slugToName = new Map(
     TRACKS_CATALOG.map((t) => [t.slug.toLowerCase(), t.name]),
   );
+
+  // I record sono già ordinati dal più veloce: il primo di ogni pista è il suo giro record
+  const fastestByTrack = new Map<string, string>();
+  for (const lap of bestLaps) {
+    const slug = (lap.trackSlug ?? "").trim().toLowerCase();
+    if (!fastestByTrack.has(slug)) fastestByTrack.set(slug, lap.id);
+  }
+  const fastestIds = new Set(fastestByTrack.values());
+
+  const rows: RecordRow[] = bestLaps.map((lap, index) => ({
+    rank: index + 1,
+    pilot:
+      emailToName.get(lap.playerName.trim().toLowerCase()) ?? lap.playerName,
+    track:
+      lap.trackName ||
+      (lap.trackSlug
+        ? slugToName.get(lap.trackSlug.toLowerCase())
+        : undefined) ||
+      "Test Track",
+    timeMs: lap.bestLapMs,
+    timeLabel: lap.bestLapFormatted,
+    date: lap.createdAt,
+    isTrackBest: fastestIds.has(lap.id),
+  }));
+  const tracks = [...new Set(rows.map((row) => row.track))];
 
   return (
     <main className="min-h-screen bg-zinc-950 text-white selection:bg-indigo-500 selection:text-white pb-16">
@@ -63,80 +91,7 @@ export default async function RecordsPage() {
           <h2 className="text-lg font-bold tracking-wider uppercase text-white mb-6">
             Best Track Times
           </h2>
-          <div className="overflow-x-auto rounded-lg">
-            <table className="min-w-full divide-y divide-gray-700 rounded-lg">
-              <thead className="bg-zinc-900/40">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-bold text-sky-400 uppercase tracking-wider">
-                    #
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-bold text-sky-400 uppercase tracking-wider">
-                    Pilot
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-bold text-sky-400 uppercase tracking-wider">
-                    Track
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-bold text-sky-400 uppercase tracking-wider">
-                    Time
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-bold text-sky-400 uppercase tracking-wider">
-                    Date
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-zinc-900/40 divide-y divide-gray-700">
-                {bestLaps.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={5}
-                      className="px-6 py-6 text-center text-sm text-gray-400"
-                    >
-                      Nessun tempo registrato. Completa un giro in pista per
-                      salvare il primo record!
-                    </td>
-                  </tr>
-                ) : (
-                  bestLaps.map((lap, index) => {
-                    const displayName =
-                      emailToName.get(lap.playerName.trim().toLowerCase()) ??
-                      lap.playerName;
-                    const trackLabel =
-                      lap.trackName ||
-                      (lap.trackSlug
-                        ? slugToName.get(lap.trackSlug.toLowerCase())
-                        : undefined) ||
-                      "Test Track";
-
-                    return (
-                      <tr key={lap.id}>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-mono font-bold text-gray-400">
-                          {index + 1}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
-                          {displayName}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-200">
-                          {trackLabel}
-                        </td>
-                        <td
-                          className={`px-6 py-4 whitespace-nowrap text-sm font-mono font-bold ${
-                            index === 0 ? "text-violet-500" : "text-white"
-                          }`}
-                        >
-                          {lap.bestLapFormatted}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
-                          {new Date(lap.createdAt).toLocaleString("it-IT", {
-                            timeZone: "Europe/Rome",
-                          })}
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
+          <RecordsTable rows={rows} tracks={tracks} />
         </div>
       </div>
     </main>

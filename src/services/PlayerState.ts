@@ -8,6 +8,7 @@ import {
 } from "@/app/store/game";
 import { type LapTimingData } from "@/game/createLapTimer";
 import { type LapRecord } from "@/lib/schemas";
+import { getTrackBySlug } from "@/lib/tracks";
 
 export type { CameraView, Gear, PlayerStateData };
 
@@ -110,14 +111,19 @@ export class PlayerState {
     });
   }
 
-  public async fetchBestTime(): Promise<void> {
+  public async fetchBestTime(trackSlug?: string): Promise<void> {
     try {
-      const response = await fetch("/api/records");
+      const { slug } = getTrackBySlug(trackSlug);
+      const response = await fetch(
+        `/api/records?track=${encodeURIComponent(slug)}`,
+      );
       const records = (await response.json()) as LapRecord[];
+      // ignora la risposta se nel frattempo hai cambiato pista
+      if (useGameStore.getState().trackSlug !== slug) return;
       const best = Array.isArray(records) ? records[0]?.bestLapMs : undefined;
       if (typeof best === "number") this.registerBestTime(best);
     } catch {
-      // Il record globale è facoltativo: l'HUD funziona anche senza
+      // Il record è facoltativo: l'HUD funziona anche senza
     }
   }
 
@@ -147,7 +153,7 @@ export class PlayerState {
     // Salita di una marcia alla volta
     if (nextGear < 6 && speedKmh >= GEAR_SHIFT_UP_KMH[nextGear]) {
       nextGear = (nextGear + 1) as 1 | 2 | 3 | 4 | 5 | 6;
-      this.lastGearShiftAt = now; 
+      this.lastGearShiftAt = now;
       return nextGear;
     }
 
